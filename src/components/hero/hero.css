@@ -1,0 +1,20 @@
+﻿/* Scoped to the redesigned hero; all other sections retain their styles. */
+.hero.hero-world{min-height:max(850px,100svh);padding-top:125px;padding-bottom:110px;background:radial-gradient(ellipse at 84% 45%,#fce9e780,transparent 47%),radial-gradient(ellipse at 5% 8%,#f4e8e780,transparent 43%),#f7f7f5}
+.hero-world .hero-grid{grid-template-columns:42% 58%;gap:0}
+.hero-world .hero-copy{position:relative;z-index:2}
+.hero-world .hero-visual{margin:0 -30px 0 -15px;min-width:0;position:relative;isolation:isolate;touch-action:pan-y}
+.hero-world .world-canvas{height:620px;width:100%;position:relative;z-index:1;touch-action:pan-y}
+.hero-world .world-canvas canvas{touch-action:pan-y!important}
+.hero-world .world-halo{position:absolute;inset:12% 9% 16%;border-radius:50%;background:radial-gradient(ellipse,#f1c2c454 0%,#f5dad738 42%,transparent 69%);pointer-events:none;z-index:0}
+.hero-world .visual-note{right:50%;transform:translateX(50%);top:8px;white-space:nowrap;font-size:8px;letter-spacing:2px;color:#9b9395}
+.hero-world .world-caption{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:-14px;font-size:10px;color:#8b7f84;letter-spacing:.2px;position:relative;z-index:2}
+.hero-world .world-caption>span{width:4px;height:4px;background:#e63946;border-radius:50%}
+.hero-world .world-placeholder,.hero-world .world-fallback{position:absolute;inset:12% 10%;width:80%;height:76%;object-fit:contain;pointer-events:none}
+.hero-world .world-placeholder{filter:drop-shadow(0 12px 20px #b7757514)}
+@media(max-width:1100px){.hero-world .world-canvas{height:540px}.hero-world .hero-visual{margin-right:-15px}.hero-world h1{font-size:80px}.hero-world .hero-tech>div{padding:0 13px;min-width:73px}}
+@media(max-width:800px){.hero.hero-world{min-height:850px;padding-top:135px}.hero-world .hero-grid{grid-template-columns:45% 55%}.hero-world .world-canvas{height:445px}.hero-world h1{font-size:65px}.hero-world .hero-tech>div{min-width:59px;padding:0 9px}.hero-world .world-caption{font-size:8px}.hero-world .visual-note{font-size:6px}}
+@media(max-width:600px){.hero.hero-world{min-height:0;padding:115px 0 70px}.hero-world .hero-grid{display:flex;flex-direction:column}.hero-world .hero-copy{display:flex;flex-direction:column;width:100%}.hero-world .intro-label,.hero-world h1,.hero-world h2,.hero-world .hero-description,.hero-world .hero-actions,.hero-world .hero-tech{order:initial}.hero-world h1{font-size:clamp(64px,20vw,84px)}.hero-world h2{font-size:15px;margin-bottom:16px}.hero-world .hero-actions{margin:23px 0 27px}.hero-world .hero-tech{margin-bottom:9px}.hero-world .hero-tech>div{min-width:77px;padding:0 15px}.hero-world .hero-visual{order:initial;width:calc(100% + 20px);height:auto;margin:15px -10px 0}.hero-world .world-canvas{height:390px}.hero-world .world-caption{margin-top:-8px;font-size:8px}.hero-world .scroll-cue{bottom:17px}.hero-world .visual-note{display:none}}
+@media(prefers-reduced-motion:reduce){.hero-world .hero-copy{transform:none!important}}
+@media(max-width:600px){.hero.hero-world .hero-copy{display:flex;flex-direction:column}.hero.hero-world .hero-copy>*{order:0}.hero.hero-world .hero-copy h2{margin-bottom:16px}}
+.hero-world .world-canvas:has(.world-fallback) .world-placeholder{display:none}
+.hero.hero-world .hero-actions{flex-wrap:wrap;max-width:100%;row-gap:12px}

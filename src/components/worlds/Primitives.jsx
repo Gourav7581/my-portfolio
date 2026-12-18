@@ -1,0 +1,19 @@
+﻿import {useEffect,useMemo,useRef} from 'react';
+import {useFrame} from '@react-three/fiber';
+import {RoundedBox} from '@react-three/drei';
+import * as THREE from 'three';
+export const coral='#e63946',navy='#253348';
+export function Block({size=[1,1,.1],color='#fff9f4',position,rotation,children}){return <group position={position} rotation={rotation}><RoundedBox args={size} radius={.055} smoothness={2}><meshStandardMaterial color={color} roughness={.38} metalness={.13}/></RoundedBox>{children}</group>}
+export function Ball({position,size=.09,color=coral,glow=false}){return <mesh position={position}><sphereGeometry args={[size,16,12]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow?.35:0} roughness={.3}/></mesh>}
+export function Panel({title='',lines=[],width=1.6,height=.8,dark=false,color=coral,position=[0,0,.13],font=25}){
+ const canvas=useMemo(()=>{const c=document.createElement('canvas');c.width=768;c.height=Math.round(768*height/width);return c},[width,height]);
+ const texture=useMemo(()=>{const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;return t},[canvas]);
+ const key=JSON.stringify(lines);
+ useEffect(()=>{const p=canvas.getContext('2d');p.fillStyle=dark?'#1c293b':'#fffaf6';p.fillRect(0,0,canvas.width,canvas.height);p.fillStyle=color;p.fillRect(0,0,8,canvas.height);if(!lines.length){p.fillStyle=dark?'#fff5f2':'#344154';p.textAlign='center';p.textBaseline='middle';p.font=`bold ${Math.min(canvas.height*.43,canvas.width/(Math.max(title.length,1)*.64))}px sans-serif`;p.fillText(title,canvas.width/2,canvas.height/2);texture.needsUpdate=true;return}p.textAlign='left';p.textBaseline='alphabetic';p.font=`bold ${font+8}px monospace`;p.fillText(title,30,48);p.font=`${font}px monospace`;lines.forEach((line,i)=>{p.fillStyle=line.startsWith('$')?'#f28b98':dark?'#d4dfec':'#526074';p.fillText(line,30,90+i*(font+13))});texture.needsUpdate=true},[canvas,texture,title,key,dark,color,font]);
+ useEffect(()=>()=>texture.dispose(),[texture]);
+ return <mesh position={position}><planeGeometry args={[width,height]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>;
+}
+export function Cable({points,color='#eaa7af',radius=.013}){const material=useRef();useFrame(({clock})=>{if(material.current)material.current.emissiveIntensity=.12+Math.sin(clock.elapsedTime*1.7)*.06});const curve=useMemo(()=>new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),[JSON.stringify(points)]);return <mesh><tubeGeometry args={[curve,32,radius,6,false]}/><meshStandardMaterial ref={material} color={color} emissive={color} emissiveIntensity={.15}/></mesh>}
+export function Packet({points,reduced,speed=.2,offset=0,color=coral}){const ref=useRef();const curve=useMemo(()=>new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),[JSON.stringify(points)]);useFrame(({clock})=>{if(ref.current)ref.current.position.copy(curve.getPoint(reduced?.5:(clock.elapsedTime*speed+offset)%1))});return <group ref={ref}><Ball size={.045} color={color} glow/></group>}
+export function Lift({children,reduced,amount=.07,speed=1,phase=0}){const ref=useRef();useFrame(({clock})=>{if(ref.current)ref.current.position.y=reduced?0:Math.sin(clock.elapsedTime*speed+phase)*amount});return <group ref={ref}>{children}</group>}
+export function NodeLift({children,selected,reduced,position,onInspect,onClear}){const ref=useRef();useFrame((_,delta)=>{const t=1-Math.exp(-delta*8);ref.current.position.z=THREE.MathUtils.lerp(ref.current.position.z,selected&&!reduced?.20:0,t);ref.current.scale.setScalar(THREE.MathUtils.lerp(ref.current.scale.x,selected&&!reduced?1.08:1,t))});return <group position={position} onPointerOver={e=>{e.stopPropagation();onInspect()}} onPointerOut={onClear} onClick={onInspect}><group ref={ref}>{children}</group></group>}
