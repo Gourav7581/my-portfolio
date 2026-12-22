@@ -15,7 +15,7 @@
 #projects .project-links a {display:inline-flex; margin:0; white-space:nowrap}
 #all-projects {margin-top:var(--space)}
 #all-projects h2 {font-size:clamp(32px,3vw,46px); margin-bottom:20px}
-#projects .entry {display:grid; grid-template-columns:minmax(0,1fr) 96px; gap:20px; align-items:start; min-height:0; padding:0}
+#projects .entry {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:start; min-height:0; padding:0}
 .entry summary {display:grid; grid-template-columns:29% minmax(0,1fr) 23% 32px; gap:20px; align-items:center; min-height:72px; padding-block:12px; font-size:15px; font-weight:400; line-height:1.4; letter-spacing:normal}
 .entry-name {font-size:20px; font-weight:700; line-height:1.2; letter-spacing:-.035em}
 #projects .entry-name small {display:block; margin-top:4px; padding:0; font-size:13px; font-weight:400; line-height:1.35; letter-spacing:0; color:#595959}
@@ -27,8 +27,6 @@
 .entry-points {columns:2; column-gap:20px; max-width:560px}
 .entry-points li {break-inside:avoid}
 .entry-more .tags {align-content:start; padding:0}
-.also-built {border-top:1px solid var(--line); padding-top:18px; font-size:15px; color:#595959}
-.also-built strong {color:var(--ink); margin-right:10px}
 @media (min-width:600px) and (max-width:1000px) {
   #projects .features {grid-template-columns:minmax(0,1fr)}
   #projects .feature {display:grid; grid-template-columns:42% minmax(0,1fr)}

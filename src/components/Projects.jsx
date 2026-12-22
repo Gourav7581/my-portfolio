@@ -6,8 +6,7 @@ import ProjectRow from './projects/ProjectRow';
 
 const featured = projects.filter(p => p.featured);
 // Quick view has no featured cards, so its list carries every documented project.
-const listed = projects.filter(p => p.features && (quickView || !p.featured));
-const alsoBuilt = projects.filter(p => !p.features);
+const listed = projects.filter(p => quickView || !p.featured);
 
 export default function Projects() {
   return <Scene id="projects">
@@ -20,7 +19,6 @@ export default function Projects() {
     <div id="all-projects" className="wrap">
       <h2>{quickView ? 'Projects' : 'More projects'}</h2>
       {listed.map(p => <ProjectRow key={p.name} project={p}/>)}
-      <p className="also-built"><strong>Also built</strong> {alsoBuilt.map(p => p.name).join(', ')}</p>
     </div>
   </Scene>;
 }

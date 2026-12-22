@@ -20,7 +20,7 @@ try {
     await call('Input.dispatchKeyEvent',{type:'rawKeyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});
     await call('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});
     assert.ok(await ev('!document.querySelector(".entry details[open]")'));
-    assert.equal(await ev('document.querySelectorAll(".entry").length'),mode ? 10 : 7);
+    assert.equal(await ev('document.querySelectorAll(".entry").length'),mode ? 9 : 6);
     assert.ok(await ev(`[...document.querySelectorAll('a[href^="#"]')].every(a=>document.getElementById(a.hash.slice(1)))`));
     await ev('document.querySelector(".menu").focus();document.querySelector(".menu").click()');
     await wait(80);
