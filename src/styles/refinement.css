@@ -1,0 +1,52 @@
+/* Short, reversible accents. Unset cue variables give a complete static page. */
+.counter i {height:2px; background:#555}
+.counter i::before {content:""; display:block; height:100%; background:white; transform-origin:left; transform:scaleX(calc(.14 + .86 * var(--progress,0)))}
+.next svg,.btn,.closing a,footer a {transition:background .25s,color .25s,box-shadow .3s,translate .3s var(--glide)}
+.next:is(:hover,:focus-visible) svg {background:#111; color:white}
+.btn:is(:hover,:focus-visible) {box-shadow:0 9px 20px #0002}
+.btn:active {translate:0 1px}
+#about {background:linear-gradient(white 70%,#f4f4f4)}
+.split h2 {margin-bottom:24px}
+.split p {max-width:52ch; line-height:1.65}
+#experience,#contact {background:linear-gradient(150deg,#161616,#080808 65%)}
+.dark .film {mask-image:linear-gradient(90deg,transparent,#000 12%)}
+#experience .row::before {transition:box-shadow .35s,background .35s}
+#experience .row.active-job::before {background:white; box-shadow:0 0 0 5px #444,0 0 0 11px #ffffff0f}
+#experience .active-job {border-left-color:#ddd; background:linear-gradient(90deg,#ffffff09,transparent)}
+.feature .stack {display:flex; gap:6px; margin-top:12px; letter-spacing:normal}
+.feature details[open] ~ .stack {display:none}
+.feature .device {transition:transform .5s var(--glide),box-shadow .5s}
+.feature:is(:hover,:focus-within) .device {box-shadow:0 20px 40px #0003}
+.feature .art {border-radius:8px}
+.resume-page img {width:92px; height:119px; box-shadow:0 10px 22px #0002; transition:translate .3s}
+.resume-page:focus-visible img,.closing>div:focus-within {opacity:1; transform:none}
+.closing>div[data-cue]:not(:focus-within) {opacity:calc(.76 + .24 * var(--cue,1)); transform:translateY(calc(16px * (1 - var(--cue,1))))}
+footer {border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference) {
+  .hero:has(video) .copy>* {animation:arrival .55s var(--glide) backwards}
+  .hero .copy>.role {animation-delay:70ms}
+  .hero .copy>.lead {animation-delay:130ms}
+  .hero .copy>.actions {animation-delay:190ms}
+  .hero .copy>.social {animation-delay:240ms}
+  .metric.revealed strong {animation:arrival .75s var(--glide) backwards}
+  #experience .revealed li {animation:arrival .5s .1s backwards}
+  #experience .revealed li:nth-child(2) {animation-delay:.17s}
+  #experience .revealed li:nth-child(n+3) {animation-delay:.24s}
+  .resume-page:not(:focus-visible) img {opacity:var(--cue,1); transform:translateY(calc(18px * (1 - var(--cue,1)))) rotate(calc(-5deg * (1 - var(--cue,1))))}
+  .resume-page:hover img,.closing a:hover,footer a:hover {translate:0 -3px}
+  @keyframes arrival {from {opacity:0; transform:translateY(12px) scale(.99)}}
+}
+@media (max-width:1100px) and (orientation:portrait), (max-width:850px) {
+  .dark .film {mask-image:none}
+}
+@media (max-width:600px) {
+  .resume-page img {width:64px; height:83px}
+}
+
+:focus-visible {outline:3px solid #111; outline-offset:3px; box-shadow:0 0 0 7px white}
+.dark :focus-visible {outline-color:white; box-shadow:0 0 0 7px #111}
+.art img {display:block; height:100%; object-fit:cover}
+.resume-page img {object-fit:contain}
+@media (max-width:850px) {
+  .resume-page {margin:12px 0 18px}
+}

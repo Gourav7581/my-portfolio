@@ -1,0 +1,54 @@
+/* Three featured cards, then one scannable row per remaining project. */
+#projects .features {grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; margin-top:var(--space)}
+#projects .feature {display:flex; flex-direction:column; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:white; color:var(--ink); --muted:#555}
+#projects .feature::before {content:none}
+#projects .feature .art {flex:none; border-radius:0; margin:0; aspect-ratio:1.7}
+.feature-copy {display:flex; flex-direction:column; flex:1; padding:20px}
+#projects .feature h3 {font-size:24px; letter-spacing:-.04em; margin-top:4px}
+#projects .feature p {margin-top:10px; font-size:15px; line-height:1.5}
+.feature-points {margin:12px 0 20px; padding-left:18px; font-size:14.5px; line-height:1.45; color:#333}
+.feature-points li::marker {color:#999}
+.feature-foot {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-top:auto}
+.feature-foot .tags {margin:0; gap:6px}
+.feature-foot .tags li {font-size:13px; padding:3px 10px}
+.project-links {display:flex; gap:16px}
+#projects .project-links a {display:inline-flex; margin:0; white-space:nowrap}
+#all-projects {margin-top:var(--space)}
+#all-projects h2 {font-size:clamp(32px,3vw,46px); margin-bottom:20px}
+#projects .entry {display:grid; grid-template-columns:minmax(0,1fr) 96px; gap:20px; align-items:start; min-height:0; padding:0}
+.entry summary {display:grid; grid-template-columns:29% minmax(0,1fr) 23% 32px; gap:20px; align-items:center; min-height:72px; padding-block:12px; font-size:15px; font-weight:400; line-height:1.4; letter-spacing:normal}
+.entry-name {font-size:20px; font-weight:700; line-height:1.2; letter-spacing:-.035em}
+#projects .entry-name small {display:block; margin-top:4px; padding:0; font-size:13px; font-weight:400; line-height:1.35; letter-spacing:0; color:#595959}
+.entry-blurb {color:#333}
+.entry-tech {color:#595959; font-size:14px}
+.entry>.project-links {min-height:72px; align-items:center; justify-content:flex-end}
+.entry-more {display:grid; grid-template-columns:29% minmax(0,1fr); gap:20px; padding:4px 0 22px}
+.entry-more ul {margin:0; font-size:14.5px}
+.entry-points {columns:2; column-gap:20px; max-width:560px}
+.entry-points li {break-inside:avoid}
+.entry-more .tags {align-content:start; padding:0}
+.also-built {border-top:1px solid var(--line); padding-top:18px; font-size:15px; color:#595959}
+.also-built strong {color:var(--ink); margin-right:10px}
+@media (min-width:600px) and (max-width:1000px) {
+  #projects .features {grid-template-columns:minmax(0,1fr)}
+  #projects .feature {display:grid; grid-template-columns:42% minmax(0,1fr)}
+  #projects .feature .art {aspect-ratio:auto; height:100%; min-height:210px}
+  #projects .art:not(.mobile) .device {width:82%; height:auto; aspect-ratio:1.5}
+}
+@media (max-width:1000px) {
+  .entry summary {grid-template-columns:minmax(0,1fr) 32px; gap:6px 16px; padding-block:16px}
+  .entry-blurb {grid-column:1; grid-row:2}
+  .entry-tech {grid-column:1; grid-row:3}
+  .entry summary svg {grid-area:1/2}
+  .entry>.project-links {min-height:0; padding-top:16px}
+  .entry-more {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:599px) {
+  #projects .features {grid-template-columns:minmax(0,1fr)}
+  .feature-copy {padding:18px}
+  #projects .entry {grid-template-columns:minmax(0,1fr); gap:0}
+  .entry>.project-links {justify-content:flex-start; padding:0 0 10px}
+  #projects .entry .project-links a {grid-area:auto; min-height:44px}
+}
+.quick #projects .features {display:none}
+.quick #all-projects {margin-top:var(--heading-gap)}

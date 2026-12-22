@@ -1,0 +1,60 @@
+/* Reserve the native frame before either poster or metadata arrives. */
+.scene-media.film {
+  display:block;
+  position:relative;
+  aspect-ratio:var(--ratio);
+  height:auto;
+  min-width:0;
+  overflow:hidden;
+  border-radius:6px;
+  filter:none;
+  background:var(--surface);
+  pointer-events:none;
+}
+.dark .film {background:#191919}
+.scene-media.film :is(img,video) {
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  object-fit:contain;
+  object-position:var(--anchor);
+  filter:none;
+  animation:none;
+}
+.film video {opacity:0}
+.film[data-ready] video {opacity:1; transition:opacity .26s ease-out}
+.resume-page {margin:var(--row-pad) 0; color:#444; font-size:15px}
+.resume-page img {object-fit:cover; object-position:top; margin-right:8px; box-shadow:0 3px 14px #0002}
+.resume-page:hover {text-decoration:underline}
+.hero:has(.film) {overflow:clip; background:white}
+.hero:has(.film)::before,.hero:has(.film)::after,.intro:has(.film)::before {display:none}
+.hero .film.photo {right:auto; bottom:auto; transform:none; margin:0}
+@media (min-width:851px) and (orientation:landscape), (min-width:1101px) {
+  .hero:has(.film) {background:linear-gradient(100deg,#fff,#ebeae8)}
+  .hero .intro:has(.film) {min-height:max(610px,calc(100svh - 77px)); isolation:isolate}
+  .hero .film.photo {
+    position:absolute; width:min(100vw,1800px,max(1084px,calc((100svh - 77px) * 16 / 9))); right:max(-7.48%, -90px);
+    top:0; bottom:0; margin-block:auto; z-index:-1; border-radius:0;
+    mask-image:linear-gradient(to right,transparent 12%,#0001 calc(33% + var(--drift,0px)),#000 54%);
+  }
+  .intro:has(.film) h1 {font-size:clamp(54px,6.2vw,98px)}
+  .intro:has(.film) .copy {width:49%}
+  .intro:has(.film) .lead {width:83%; color:#333}
+  .intro:has(.film) .counter {right:auto; left:210px; bottom:26px}
+  .intro:has(.film) .next {z-index:2}
+}
+@media (max-width:1100px) and (orientation:portrait), (max-width:850px) {
+  .hero .intro:has(.film) {display:block; padding:44px 0 0; min-height:0}
+  .intro:has(.film) .copy {width:100%}
+  .intro:has(.film) .lead {max-width:520px}
+  .hero .film.photo {margin:26px auto 0}
+  .intro:has(.film) :is(.next,.counter) {display:none}
+  .hero .film[data-variant^="mobile"] {max-width:min(100%,42svh,440px)}
+  .hero:has(.film) {background:linear-gradient(white 48%,#eee)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero .film.photo {translate:0 0}
+}
