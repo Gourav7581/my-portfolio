@@ -1,6 +1,7 @@
+import {quickView} from './cinematic/scenes';
 import {motion,useReducedMotion} from 'framer-motion';
 import {ArrowUpRight,ArrowRight} from 'lucide-react';
-export function Reveal({children,className='',id}) {const reduced=useReducedMotion(); return <motion.div id={id} className={className} initial={reduced?false:{opacity:0,y:24,rotateX:3,scale:.985}} whileInView={{opacity:1,y:0,rotateX:0,scale:1}} viewport={{once:true,amount:.12}} transition={{duration:.6}}>{children}</motion.div>}
+export function Reveal({children,className='',id}) {const reduced=useReducedMotion(); return <motion.div id={id} className={className} initial={quickView||reduced?false:{opacity:0,y:24,rotateX:3,scale:.985}} whileInView={{opacity:1,y:0,rotateX:0,scale:1}} viewport={{once:true,amount:.12}} transition={{duration:.6}}>{children}</motion.div>}
 export function Heading({label,title,description}){return <div className="section-heading"><span className="eyebrow"><i/>{label}</span><h2>{title}</h2>{description&&<p>{description}</p>}</div>}
 export function Button({href,children,secondary=false,external=false}){return <a className={`button ${secondary?'secondary':''}`} href={href} {...(external?{target:'_blank',rel:'noopener noreferrer'}:{})}>{children}{external?<ArrowUpRight size={16}/>:<ArrowRight size={16}/>}</a>}
 export function TechMark({name}){return <span className={`tech-mark tech-${name.toLowerCase().replace(/[^a-z]/g,'')}`}>{name.includes('React')?'⚛':name==='Node.js'?'⬡':name==='MongoDB'?'♦':'JS'}</span>}

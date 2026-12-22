@@ -1,6 +1,39 @@
-import {useEffect,useState} from 'react';
-import {Menu,X,ArrowUpRight} from 'lucide-react';
-import {AnimatePresence,motion} from 'framer-motion';
+import {useEffect, useRef, useState} from 'react';
+import {ArrowUpRight, Menu, X} from 'lucide-react';
 import {navigation} from '../data';
-export function Brand(){return <a className="brand" href="#home" aria-label="Gourav Rathi home"><span className="brand-symbol">G</span><span>GOURAV <b>RATHI</b></span></a>}
-export default function Navbar(){const [open,setOpen]=useState(false);const [active,setActive]=useState('home');useEffect(()=>{const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)setActive(e.target.id)}),{rootMargin:'-15% 0px -60% 0px'});document.querySelectorAll('section[id]').forEach(e=>observer.observe(e));return()=>observer.disconnect()},[]);useEffect(()=>{const onKey=e=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);return <header className="nav-wrap"><nav className="navbar" aria-label="Main navigation"><Brand/><div className="desktop-nav">{navigation.map(n=><a key={n} className={active===n.toLowerCase()?'active':''} href={`#${n.toLowerCase()}`}>{n}</a>)}</div><a className="nav-contact" href="#contact" onClick={()=>setOpen(false)}>Let's talk <ArrowUpRight size={14}/></a><button className="menu-toggle" aria-label={open?'Close navigation':'Open navigation'} aria-expanded={open} aria-controls="mobile-nav" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></nav><AnimatePresence>{open&&<motion.div id="mobile-nav" className="mobile-nav" initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}}>{navigation.map(n=><a key={n} href={`#${n.toLowerCase()}`} onClick={()=>setOpen(false)}>{n}<ArrowUpRight size={16}/></a>)}</motion.div>}</AnimatePresence></header>}
+import {quickView} from './cinematic/scenes';
+
+export function Brand({onClick}) {
+  return <a href="#home" className="brand" onClick={onClick}><b aria-hidden="true">GR</b>Gourav Rathi</a>;
+}
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('home');
+  const toggle = useRef(null);
+  const close = () => setOpen(false);
+  useEffect(() => {
+    const sections = [...document.querySelectorAll('main > section, #about #education')];
+    function track() {
+      const current = sections.filter(section => section.getBoundingClientRect().top <= 130).pop();
+      setActive(window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2 ? 'contact' : current?.id);
+    }
+    track();
+    window.addEventListener('scroll', track, {passive:true});
+    return () => window.removeEventListener('scroll', track);
+  }, []);
+  return <header onKeyDown={event => {
+    if (open && event.key === 'Escape') { close(); toggle.current.focus(); }
+  }} onBlur={event => {if (!event.currentTarget.contains(event.relatedTarget)) close();}}>
+    <div className="wrap bar">
+      <Brand onClick={close}/>
+      <button ref={toggle} className="menu" aria-controls="nav" aria-expanded={open}
+        aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+      <nav id="nav" aria-label="Main" className={open ? 'open' : ''}>
+        {navigation.map(label => <a key={label} href={'#'+label.toLowerCase()} onClick={close}
+          aria-current={active === label.toLowerCase() ? 'location' : undefined}>{label}</a>)}
+      </nav>
+      <a className="mode" href={quickView ? '?' : '?view=quick'}>{quickView ? 'Full view' : 'Quick view'} <ArrowUpRight size={16}/></a>
+    </div>
+  </header>;
+}

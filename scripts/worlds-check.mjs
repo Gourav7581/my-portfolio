@@ -1,26 +1,17 @@
-﻿import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-const pages=await fetch('http://127.0.0.1:9222/json/list').then(r=>r.json());const ws=new WebSocket(pages.find(p=>p.url.includes('5174')).webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
-let id=0;const pending=new Map();const errors=[];ws.onmessage=({data})=>{const m=JSON.parse(data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(m.error):p.resolve(m.result)}if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);if(m.method==='Log.entryAdded'&&m.params.entry.level==='error')errors.push(m.params.entry.text)};
-const call=(method,params={})=>new Promise((resolve,reject)=>{pending.set(++id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))});const wait=ms=>new Promise(r=>setTimeout(r,ms));const ev=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
-await call('Page.bringToFront');await call('Emulation.setFocusEmulationEnabled',{enabled:true});await call('Runtime.enable');await call('Log.enable');await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await call('Page.navigate',{url:'http://127.0.0.1:5174'});await wait(2500);
-const report={scenes:[],categories:[],responsive:[]};
-for(const kind of ['about','skills','experience','education','contact']){
- await ev(`document.querySelector('[data-scene="${kind}"]').scrollIntoView({behavior:'instant',block:'center'})`);await wait(1200);
- report.scenes.push(await ev(`({kind:'${kind}',canvas:!!document.querySelector('[data-scene="${kind}"] canvas'),fallback:!!document.querySelector('[data-scene="${kind}"] .world-error')})`));
- await call('Page.captureScreenshot',{format:'png'}).then(r=>fs.writeFileSync(`artifacts/world-${kind}.png`,Buffer.from(r.data,'base64')));
-}
-await ev(`document.querySelector('#skills').scrollIntoView({behavior:'instant'})`);await wait(700);
-for(const category of ['Frontend','Mobile','Backend','Database','Tools','Other']){await ev(`[...document.querySelectorAll('.skill-control')].find(b=>b.textContent.includes('${category}')).focus()`);await wait(180);report.categories.push(await ev(`({category:'${category}',linked:document.querySelector('[data-scene="skills"]').dataset.selection==='${category}',pressed:[...document.querySelectorAll('.skill-control')].filter(b=>b.getAttribute('aria-pressed')==='true').length===1})`));}
-await ev(`document.querySelector('#about').scrollIntoView({behavior:'instant'});[...document.querySelectorAll('.node-controls button')].find(b=>b.textContent==='Git').focus()`);await wait(400);report.aboutKeyboard=await ev(`document.querySelector('[data-scene="about"] .world-inspection').textContent.includes('Version control')`);
-await ev(`document.querySelectorAll('.knowledge-card')[0].focus()`);await wait(200);report.educationLinked=await ev(`document.querySelector('[data-scene="education"]').dataset.selection==='BCA'`);
-for(const width of [1440,1024,768,390,375]){await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<600});for(const kind of ['about','skills','experience','education','contact']){await ev(`document.querySelector('[data-scene="${kind}"]').scrollIntoView({behavior:'instant',block:'center'})`);await wait(450);report.responsive.push(await ev(`({width:innerWidth,kind:'${kind}',overflow:document.documentElement.scrollWidth>innerWidth,canvas:!!document.querySelector('[data-scene="${kind}"] canvas')})`));}}
-await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await ev(`document.querySelector('[data-scene="skills"]').scrollIntoView({behavior:'instant',block:'center'})`);await wait(800);
-const rect=await ev(`(()=>{let r=document.querySelector('[data-scene="skills"] .world-stage').getBoundingClientRect();return{x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()`);
-const hash=async()=>createHash('sha256').update((await call('Page.captureScreenshot',{format:'png',clip:rect})).data).digest('hex');let a=await hash();await wait(600);let b=await hash();report.animated=a!==b;
-await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await wait(900);a=await hash();await wait(600);b=await hash();report.reducedStable=a===b;
-// Verify terminal response without launching the user's external mail client.
-await ev(`document.querySelector('#contact').scrollIntoView({behavior:'instant'});window.__originalTimeout=window.setTimeout;window.setTimeout=(fn,delay,...args)=>String(fn).includes('mailto:')?0:window.__originalTimeout(fn,delay,...args);document.querySelector('.email-action').click()`);await wait(300);report.emailFeedback=await ev(`document.querySelector('.mail-status').textContent.includes('Opening')&&document.querySelector('.email-action').getAttribute('href')==='mailto:grprem75@gmail.com'`);await ev(`window.setTimeout=window.__originalTimeout`);
-report.hidden=await ev('document.hidden');report.errors=errors;fs.writeFileSync('artifacts/worlds-verification.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));ws.close();assert(report.scenes.every(s=>s.canvas&&!s.fallback)&&report.categories.every(c=>c.linked&&c.pressed)&&report.aboutKeyboard&&report.educationLinked&&report.responsive.every(r=>!r.overflow)&&report.animated&&report.reducedStable&&report.emailFeedback&&errors.length===0);
+import {ws,ev,wait,errors,size,visit} from './browser.mjs';
 
+try {
+  await size(1280);
+  await visit();
+  assert.deepEqual(await ev('[...document.querySelectorAll("[data-scene]")].map(s=>s.id)'),['home','about','experience','projects','skills','resume','contact']);
+  assert.equal(await ev('document.querySelectorAll(".feature").length'),3);
+  assert.equal(await ev('document.querySelectorAll(".entry").length'),7);
+  assert.ok(await ev('document.querySelector(".also-built").textContent.includes("Netflix Clone")'));
+  await ev('document.querySelector(".entry summary").click()');
+  assert.ok(await ev('!!document.querySelector(".entry details[open]")'));
+  assert.equal(await ev('document.querySelectorAll("#projects article a").length'),6);
+  assert.ok(await ev('!!document.querySelector("a[href^=mailto]") && !!document.querySelector("a[href^=tel]")'));
+  assert.deepEqual(errors,[]);
+  console.log('Scenes, project lists, disclosures, demo and contact links passed');
+} finally {ws.close()}
